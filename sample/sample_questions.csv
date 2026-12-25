@@ -1,0 +1,13 @@
+Question,option a,option b,option c,option d,correct options
+Which data structure uses the Last-In First-Out (LIFO) principle?,Queue,Stack,Binary Heap,Linked List,B
+What is the time complexity of binary search on a sorted array of n elements?,O(n),O(n log n),O(log n),O(1),C
+Which HTTP status code indicates that a resource was successfully created?,200 OK,201 Created,204 No Content,301 Moved Permanently,B
+Which planet in our solar system has the most prominent ring system?,Jupiter,Saturn,Uranus,Neptune,B
+Which of the following are prime numbers?,2,9,11,15,"A, C"
+What does the acronym CSS stand for?,Computer Style Sheets,Creative Style System,Cascading Style Sheets,Colorful Style Syntax,C
+Which gas makes up approximately 78% of Earth’s atmosphere?,Oxygen,Carbon Dioxide,Nitrogen,Argon,C
+"In Git, which command creates a new branch and switches to it immediately?",git branch -d,git checkout -b,git merge,git stash pop,B
+Which unit is used to measure electrical resistance?,Volt,Ampere,Ohm,Watt,C
+Which of these programming languages are statically typed?,Python,Java,TypeScript,JavaScript,"B, C"
+What is the default port number for HTTPS traffic?,22,80,443,8080,C
+Which SQL clause is used to filter aggregated groups after a GROUP BY?,WHERE,HAVING,ORDER BY,DISTINCT,B

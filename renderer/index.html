@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>MCQ Test Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Application Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">MCQ Test Studio</span>
+          <span id="topbarSubtitle" class="brand-subtitle">Cross-Platform Exam Runner</span>
+        </div>
+      </div>
+
+      <!-- Active test header info (shown only during test) -->
+      <div id="testHeaderCenter" class="topbar-center hidden">
+        <div class="timer-pill" id="timerPill" role="timer" aria-live="off">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="timerLabel" class="timer-label">Time Left</span>
+          <span id="timerDisplay" class="timer-display tabular">00:00</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="themeToggleBtn" class="btn btn-icon" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="themeIconSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+        <button id="finishTestHeaderBtn" class="btn btn-danger-outline hidden" type="button">Finish Test</button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="main-container">
+      <!-- ==================== VIEW 1: SETUP ==================== -->
+      <section id="setupView" class="view view-setup">
+        <!-- Hero / CSV Import Section -->
+        <div class="setup-intro">
+          <h1>Configure your MCQ test</h1>
+          <p class="subtitle">Import a CSV file, choose questions, set timers and negative marking, then start your session.</p>
+        </div>
+
+        <div id="dropZone" class="upload-zone" tabindex="0" role="button" aria-label="Import CSV file">
+          <input id="browserFileInput" type="file" accept=".csv,text/csv" class="sr-only" />
+          <div class="upload-zone-inner">
+            <div class="upload-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <polyline points="9 15 12 12 15 15"></polyline>
+              </svg>
+            </div>
+            <div class="upload-copy">
+              <strong id="uploadTitle">Drop your MCQ CSV file here, or click to browse</strong>
+              <span class="upload-hint">
+                Columns: <code>Question</code>, <code>option a</code>, <code>option b</code>, <code>option c</code>, <code>option d</code>, <code>correct options</code>
+              </span>
+            </div>
+            <div class="upload-buttons">
+              <button id="browseCsvBtn" type="button" class="btn btn-primary">Browse CSV</button>
+              <button id="loadSampleBtn" type="button" class="btn btn-secondary">Load Sample</button>
+              <button id="downloadTemplateBtn" type="button" class="btn btn-ghost">Template</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Validation / Status Banner -->
+        <div id="csvStatusBanner" class="banner hidden" role="status"></div>
+
+        <!-- Configuration Grid (shown after CSV loaded) -->
+        <div id="configWorkspace" class="config-workspace hidden">
+          <!-- File Summary Bar -->
+          <div class="file-summary-bar">
+            <div class="file-summary-info">
+              <span class="file-badge" id="loadedFileName">questions.csv</span>
+              <span class="file-stat"><strong id="loadedTotalCount">0</strong> valid questions</span>
+              <span class="file-stat hidden" id="multiSelectStat"><strong id="loadedMultiCount">0</strong> multi-answer</span>
+              <span class="file-stat file-stat-warn hidden" id="warningStat"><strong id="loadedWarningCount">0</strong> skipped</span>
+            </div>
+            <button id="toggleWarningsBtn" type="button" class="btn btn-ghost btn-sm hidden">View details</button>
+          </div>
+          <div id="warningsDrawer" class="warnings-drawer hidden"></div>
+
+          <div class="config-grid">
+            <!-- Left Column: Question Selection -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Questions</h2>
+                <span class="panel-badge tabular" id="selectedCountBadge">0 selected</span>
+              </div>
+
+              <!-- Selection Mode Segmented Control -->
+              <div class="segmented" role="radiogroup" aria-label="Question selection mode">
+                <button type="button" class="seg-btn active" data-select-mode="all">All Questions</button>
+                <button type="button" class="seg-btn" data-select-mode="random-n">Random Set</button>
+                <button type="button" class="seg-btn" data-select-mode="custom">Pick Particular</button>
+              </div>
+
+              <!-- Mode: All -->
+              <div id="selectAllPanel" class="mode-panel">
+                <p class="helper-text">
+                  All <strong id="allModeTotal">0</strong> questions from the CSV will be included in the test.
+                </p>
+              </div>
+
+              <!-- Mode: Random N -->
+              <div id="selectRandomPanel" class="mode-panel hidden">
+                <div class="field-row">
+                  <label for="randomCountInput">Number of questions to pick</label>
+                  <div class="number-input-wrap">
+                    <input id="randomCountInput" type="number" min="1" value="10" class="input input-num tabular" />
+                    <span class="input-suffix" id="randomCountMax">/ 0</span>
+                  </div>
+                </div>
+                <p class="helper-text">A random subset of unique questions will be selected each time you start.</p>
+              </div>
+
+              <!-- Mode: Custom Picker -->
+              <div id="selectCustomPanel" class="mode-panel hidden">
+                <div class="picker-toolbar">
+                  <input id="pickerSearchInput" type="search" class="input input-sm" placeholder="Search questions…" />
+                  <div class="range-group">
+                    <input id="pickerRangeInput" type="text" class="input input-sm" placeholder="Range e.g. 1-5, 8" />
+                    <button id="applyRangeBtn" type="button" class="btn btn-secondary btn-sm">Apply</button>
+                  </div>
+                </div>
+                <div class="picker-actions">
+                  <button id="selectAllQuestionsBtn" type="button" class="link-btn">Select all</button>
+                  <span class="dot-sep">·</span>
+                  <button id="clearAllQuestionsBtn" type="button" class="link-btn">Clear all</button>
+                  <span class="dot-sep">·</span>
+                  <button id="invertSelectionBtn" type="button" class="link-btn">Invert</button>
+                </div>
+                <div id="questionPickerList" class="picker-list" role="list"></div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- Randomization Toggles -->
+              <div class="toggle-group">
+                <label class="toggle-row">
+                  <div>
+                    <span class="toggle-title">Randomize question order</span>
+                    <span class="toggle-desc">Shuffle the sequence of selected questions</span>
+                  </div>
+                  <input id="shuffleQuestionsToggle" type="checkbox" class="switch" />
+                </label>
+                <label class="toggle-row">
+                  <div>
+                    <span class="toggle-title">Shuffle answer options (A–D)</span>
+                    <span class="toggle-desc">Randomize option positions while tracking the correct key</span>
+                  </div>
+                  <input id="shuffleOptionsToggle" type="checkbox" class="switch" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Right Column: Timer, Feedback & Marking -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Test Rules</h2>
+              </div>
+
+              <!-- Timer Mode -->
+              <div class="section-block">
+                <label class="block-label">Timer Mode</label>
+                <div class="segmented" role="radiogroup" aria-label="Timer mode">
+                  <button type="button" class="seg-btn active" data-timer-mode="total">Total Test Time</button>
+                  <button type="button" class="seg-btn" data-timer-mode="per-question">Per Question</button>
+                  <button type="button" class="seg-btn" data-timer-mode="none">Untimed</button>
+                </div>
+
+                <div id="timerTotalConfig" class="timer-config-box">
+                  <div class="inline-fields">
+                    <div class="field-col">
+                      <label for="totalMinutesInput">Minutes</label>
+                      <input id="totalMinutesInput" type="number" min="0" max="600" value="15" class="input tabular" />
+                    </div>
+                    <div class="field-col">
+                      <label for="totalSecondsInput">Seconds</label>
+                      <input id="totalSecondsInput" type="number" min="0" max="59" value="0" class="input tabular" />
+                    </div>
+                  </div>
+                  <span class="helper-text" id="totalTimeHint">Test auto-submits when total time expires.</span>
+                </div>
+
+                <div id="timerPerQConfig" class="timer-config-box hidden">
+                  <div class="inline-fields">
+                    <div class="field-col">
+                      <label for="perQuestionSecInput">Seconds per question</label>
+                      <input id="perQuestionSecInput" type="number" min="5" max="1800" value="30" class="input tabular" />
+                    </div>
+                    <div class="field-col">
+                      <label>&nbsp;</label>
+                      <label class="inline-check">
+                        <input id="autoAdvanceToggle" type="checkbox" checked />
+                        Auto-advance on timeout
+                      </label>
+                    </div>
+                  </div>
+                  <span class="helper-text" id="perQEstimateHint">Estimated total: 0m 0s</span>
+                </div>
+
+                <div id="timerNoneConfig" class="timer-config-box hidden">
+                  <span class="helper-text">No countdown limit. Elapsed time will still be recorded for your summary.</span>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- Feedback Mode -->
+              <div class="section-block">
+                <label class="block-label">Show Answers</label>
+                <div class="radio-cards">
+                  <label class="radio-card active" data-feedback-card="end">
+                    <input type="radio" name="feedbackMode" value="end" checked />
+                    <div>
+                      <strong>At the end with marks</strong>
+                      <span>Standard exam mode. Reveal answers and full scorecard after submission.</span>
+                    </div>
+                  </label>
+                  <label class="radio-card" data-feedback-card="instant">
+                    <input type="radio" name="feedbackMode" value="instant" />
+                    <div>
+                      <strong>After each question</strong>
+                      <span>Practice mode. Immediately show whether your answer is right or wrong.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- Custom Marking & Negative Marking -->
+              <div class="section-block">
+                <div class="label-with-meta">
+                  <label class="block-label">Custom Marking Scheme</label>
+                  <span class="marking-preview tabular" id="markingFormulaPreview">+4 / −1 / 0</span>
+                </div>
+                <div class="marking-grid">
+                  <div class="field-col">
+                    <label for="correctMarksInput">Correct (+)</label>
+                    <input id="correctMarksInput" type="number" step="0.25" min="0" value="4" class="input tabular" />
+                  </div>
+                  <div class="field-col">
+                    <label for="negativeMarksInput">Wrong (− deducted)</label>
+                    <input id="negativeMarksInput" type="number" step="0.25" min="0" value="1" class="input tabular" />
+                  </div>
+                  <div class="field-col">
+                    <label for="unansweredMarksInput">Unanswered</label>
+                    <input id="unansweredMarksInput" type="number" step="0.25" value="0" class="input tabular" />
+                  </div>
+                </div>
+                <div class="preset-chips">
+                  <span class="preset-label">Presets:</span>
+                  <button type="button" class="chip" data-preset="1,0,0">+1 / 0</button>
+                  <button type="button" class="chip" data-preset="1,0.25,0">+1 / −0.25</button>
+                  <button type="button" class="chip" data-preset="2,0.5,0">+2 / −0.5</button>
+                  <button type="button" class="chip" data-preset="4,1,0">+4 / −1</button>
+                </div>
+                <p class="helper-text" id="maxScoreHint">Maximum possible score: <strong>0</strong> marks</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Action Footer -->
+          <div class="setup-footer">
+            <div class="setup-summary-text tabular" id="setupSummaryText">
+              0 questions selected · Max score 0
+            </div>
+            <button id="startTestBtn" type="button" class="btn btn-primary btn-lg">
+              Start Test
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: TEST RUNNER ==================== -->
+      <section id="testView" class="view view-test hidden">
+        <div class="test-progress-bar">
+          <div id="testProgressFill" class="test-progress-fill" style="width: 0%"></div>
+        </div>
+
+        <div class="test-layout">
+          <!-- Main Question Area -->
+          <div class="test-main">
+            <div class="question-meta-row">
+              <div class="question-counter tabular">
+                Question <strong id="qCurrentNum">1</strong> of <span id="qTotalNum">10</span>
+              </div>
+              <div class="question-badges">
+                <span id="qTypeBadge" class="badge hidden">Multiple choice · Select all that apply</span>
+                <span id="qMarkingBadge" class="badge badge-neutral tabular">+4 / −1</span>
+                <span id="qFlaggedBadge" class="badge badge-warn hidden">Flagged</span>
+              </div>
+            </div>
+
+            <article class="question-card">
+              <div id="qPrompt" class="question-prompt">Question text goes here</div>
+              <div id="optionsContainer" class="options-list" role="group" aria-label="Answer options"></div>
+
+              <!-- Instant Feedback Box -->
+              <div id="instantFeedbackBox" class="instant-feedback hidden" role="status"></div>
+            </article>
+
+            <!-- Navigation Bar -->
+            <div class="test-nav-bar">
+              <div class="nav-left">
+                <button id="prevQBtn" type="button" class="btn btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                  Previous
+                </button>
+                <button id="clearResponseBtn" type="button" class="btn btn-ghost">Clear</button>
+                <button id="flagQBtn" type="button" class="btn btn-ghost">Flag</button>
+              </div>
+              <div class="nav-right">
+                <button id="checkAnswerBtn" type="button" class="btn btn-secondary hidden">Check Answer</button>
+                <button id="nextQBtn" type="button" class="btn btn-primary">
+                  Next
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+                <button id="submitTestBtn" type="button" class="btn btn-success hidden">Submit Test</button>
+              </div>
+            </div>
+
+            <div class="keyboard-hint">
+              Shortcuts: <kbd>A</kbd>–<kbd>D</kbd> or <kbd>1</kbd>–<kbd>4</kbd> select · <kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>F</kbd> flag · <kbd>Shift+C</kbd> clear
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Question Palette -->
+          <aside class="palette-sidebar" aria-label="Question navigator">
+            <div class="palette-header">
+              <h3>Navigator</h3>
+              <span class="palette-answered tabular" id="paletteStats">0 / 0 answered</span>
+            </div>
+            <div id="questionPalette" class="palette-grid"></div>
+            <div class="palette-legend">
+              <span><i class="dot dot-answered"></i> Answered</span>
+              <span><i class="dot dot-flagged"></i> Flagged</span>
+              <span><i class="dot dot-unanswered"></i> Unanswered</span>
+              <span id="legendCorrectWrap" class="hidden"><i class="dot dot-correct"></i> Correct</span>
+              <span id="legendWrongWrap" class="hidden"><i class="dot dot-wrong"></i> Wrong</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: RESULTS ==================== -->
+      <section id="resultsView" class="view view-results hidden">
+        <div class="results-header">
+          <div>
+            <h1>Test Results</h1>
+            <p class="subtitle" id="resultsSubtitle">Completed summary and answer review</p>
+          </div>
+          <div class="results-actions">
+            <button id="exportResultsBtn" type="button" class="btn btn-secondary">Export CSV</button>
+            <button id="retryWrongBtn" type="button" class="btn btn-secondary hidden">Retry Wrong Only</button>
+            <button id="retakeTestBtn" type="button" class="btn btn-secondary">Retake</button>
+            <button id="newConfigBtn" type="button" class="btn btn-primary">New Test</button>
+          </div>
+        </div>
+
+        <!-- Score Summary Card -->
+        <div class="score-hero">
+          <div class="score-ring-wrap">
+            <svg id="scoreRingSvg" class="score-ring" width="152" height="152" viewBox="0 0 152 152">
+              <circle class="ring-track" cx="76" cy="76" r="64" fill="none" stroke-width="12"></circle>
+              <circle id="ringCorrect" class="ring-seg ring-correct" cx="76" cy="76" r="64" fill="none" stroke-width="12" stroke-linecap="butt"></circle>
+              <circle id="ringWrong" class="ring-seg ring-wrong" cx="76" cy="76" r="64" fill="none" stroke-width="12" stroke-linecap="butt"></circle>
+            </svg>
+            <div class="ring-center">
+              <strong id="resultPercent" class="tabular">0%</strong>
+              <span>score</span>
+            </div>
+          </div>
+
+          <div class="score-metrics">
+            <div class="score-main-line">
+              <span class="score-label">Total Marks</span>
+              <div class="score-value tabular">
+                <strong id="resultScore">0</strong>
+                <span class="score-max">/ <span id="resultMaxScore">0</span></span>
+              </div>
+              <span id="resultFormulaNote" class="score-formula tabular"></span>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-box metric-correct">
+                <span class="metric-num tabular" id="resCorrectCount">0</span>
+                <span class="metric-lbl">Correct</span>
+                <span class="metric-sub tabular" id="resEarnedMarks">+0</span>
+              </div>
+              <div class="metric-box metric-wrong">
+                <span class="metric-num tabular" id="resWrongCount">0</span>
+                <span class="metric-lbl">Incorrect</span>
+                <span class="metric-sub tabular" id="resDeductedMarks">−0</span>
+              </div>
+              <div class="metric-box metric-skipped">
+                <span class="metric-num tabular" id="resSkippedCount">0</span>
+                <span class="metric-lbl">Unanswered</span>
+                <span class="metric-sub tabular" id="resUnansweredMarks">0</span>
+              </div>
+              <div class="metric-box metric-neutral">
+                <span class="metric-num tabular" id="resAccuracy">0%</span>
+                <span class="metric-lbl">Accuracy</span>
+                <span class="metric-sub tabular" id="resTimeTaken">00:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Review -->
+        <div class="review-section">
+          <div class="review-header">
+            <h2>Answer Review</h2>
+            <div class="filter-tabs" role="tablist" aria-label="Filter review questions">
+              <button type="button" class="filter-tab active" data-filter="all">All</button>
+              <button type="button" class="filter-tab" data-filter="correct">Correct</button>
+              <button type="button" class="filter-tab" data-filter="incorrect">Incorrect</button>
+              <button type="button" class="filter-tab" data-filter="unanswered">Unanswered</button>
+              <button type="button" class="filter-tab" data-filter="flagged">Flagged</button>
+            </div>
+          </div>
+          <div id="reviewList" class="review-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Confirm Submit Modal -->
+    <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="modal-card">
+        <h3 id="confirmModalTitle">Submit Test?</h3>
+        <p id="confirmModalMessage" class="modal-message"></p>
+        <div class="modal-stats" id="confirmModalStats"></div>
+        <div class="modal-actions">
+          <button id="cancelSubmitBtn" type="button" class="btn btn-secondary">Continue Test</button>
+          <button id="confirmSubmitBtn" type="button" class="btn btn-primary">Submit &amp; View Marks</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="csvParser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

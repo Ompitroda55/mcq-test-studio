@@ -1,0 +1,65 @@
+{
+  "name": "mcq-test-studio",
+  "version": "1.0.0",
+  "description": "Cross-platform Electron MCQ testing application with CSV import, flexible timers, question selection, randomization, instant or end-of-test review, and custom negative marking.",
+  "main": "main.js",
+  "homepage": "https://github.com/mcq-test-studio/mcq-test-studio",
+  "author": "MCQ Test Studio <dev@mcqteststudio.example.com>",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux",
+    "test": "node --test tests/csvParser.test.js"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.mcqteststudio.app",
+    "productName": "MCQ Test Studio",
+    "copyright": "Copyright © 2026 MCQ Test Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "sample/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64", "arm64"]
+        }
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        }
+      ]
+    },
+    "linux": {
+      "category": "Education",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        },
+        {
+          "target": "deb",
+          "arch": ["x64"]
+        }
+      ]
+    }
+  }
+}
